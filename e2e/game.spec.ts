@@ -120,3 +120,14 @@ test('flag fall ends the game on time', async ({ page }) => {
   await tap(page, 'e2', 'e4');
   await expect(page.getByText('on time')).toBeVisible({ timeout: 10_000 });
 });
+
+test('pieces tab and right-click explain how a piece moves', async ({ page }) => {
+  await seed(page, { variantId: 'archbishop', opponent: 'local', fen: 'rnbakbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBAKBNR w KQkq - 0 1' });
+  await page.locator('.continue-banner').click();
+  await page.getByRole('tab', { name: 'Pieces' }).click();
+  await expect(page.locator('.pg-row', { hasText: 'Archbishop' }).locator('.mini-board')).toBeVisible();
+  const d1 = await square(page, 'd1');
+  await page.mouse.click(d1.x, d1.y, { button: 'right' });
+  await expect(page.getByRole('heading', { name: 'Archbishop' })).toBeVisible();
+  await expect(page.getByText('Jumps: can leap over pieces').last()).toBeVisible();
+});

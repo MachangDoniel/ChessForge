@@ -14,11 +14,11 @@ import { Confetti } from '../panels/Confetti';
 import { GameOverModal, REASON_TEXT, headline } from '../panels/GameOver';
 import { MoveList } from '../panels/MoveList';
 import { PlayerBar } from '../panels/PlayerBar';
-import { SettingsPanel } from '../panels/SettingsPanel';
 import { Toast } from '../panels/Toast';
+import { PieceGuide, PieceInfoModal } from '../variant/PieceGuide';
 import { VariantInfo } from '../variant/VariantInfo';
 
-type Dialog = null | 'resign' | 'restart' | 'settings' | 'info' | 'leave';
+type Dialog = null | 'resign' | 'restart' | 'info' | 'leave';
 
 function useDerived(view: SessionView) {
   const cv = getCompiledVariant(view.config.variantId);
@@ -43,6 +43,9 @@ export function GameScreen() {
   const progress = useProfile((s) => s.progress);
   const go = useUi((s) => s.go);
   const openSetup = useUi((s) => s.openSetup);
+  const openPanel = useUi((s) => s.openPanel);
+  const [tab, setTab] = useState<'moves' | 'pieces'>('moves');
+  const [pieceInfo, setPieceInfo] = useState<string | null>(null);
   const { cv, captured, material } = useDerived(view);
   const [flipped, setFlipped] = useState(false);
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -118,7 +121,7 @@ export function GameScreen() {
       {control('handshake', 'Draw', () => void s?.offerDraw(), { disabled: !s?.canOfferDraw })}
       {control('flag', 'Resign', () => setDialog('resign'), { disabled: view.phase === 'over', danger: true })}
       {control(settings.sound ? 'sound' : 'mute', 'Sound', () => settings.set({ sound: !settings.sound }), { active: !settings.sound })}
-      {control('settings', 'Settings', () => setDialog('settings'))}
+      {control('settings', 'Settings', () => openPanel('settings'))}
     </div>
   );
 
@@ -156,6 +159,7 @@ export function GameScreen() {
               animationMs={ANIMATION_MS[settings.animation]}
               theme={settings.boardTheme}
               onReadOnlyInteract={() => reviewing && view.phase !== 'over' && s?.review(null)}
+              onPieceInfo={setPieceInfo}
             />
             {view.phase === 'paused' && (
               <div className="pause-overlay">
@@ -195,7 +199,13 @@ export function GameScreen() {
               {headline(view.result, config).emoji} {headline(view.result, config).title} · {REASON_TEXT[view.result.reason]}
             </button>
           )}
-          <MoveList history={view.history} reviewPly={view.reviewPly} onSelect={(p) => s?.review(p)} />
+          <div className="side-tabs" role="tablist">
+            <button role="tab" aria-selected={tab === 'moves'} className={tab === 'moves' ? 'active' : ''} onClick={() => setTab('moves')}>Moves</button>
+            <button role="tab" aria-selected={tab === 'pieces'} className={tab === 'pieces' ? 'active' : ''} onClick={() => setTab('pieces')}>Pieces</button>
+          </div>
+          {tab === 'moves'
+            ? <MoveList history={view.history} reviewPly={view.reviewPly} onSelect={(p) => s?.review(p)} />
+            : <PieceGuide cv={cv} />}
           {controls}
           {view.phase === 'over' && (
             <div className="after-actions">
@@ -235,7 +245,7 @@ export function GameScreen() {
         body="Your game is saved. You can continue it from the home screen."
         onConfirm={() => { setDialog(null); leaveAndGo(); }} onCancel={() => setDialog(null)}
       />
-      <SettingsPanel open={dialog === 'settings'} onClose={() => setDialog(null)} />
+      <PieceInfoModal piece={pieceInfo ? cv.pieces.slice(1).find((p) => p.def.id === pieceInfo)?.def ?? null : null} geometry={cv.def.geometry} onClose={() => setPieceInfo(null)} />
       <VariantInfo variant={cv.def} open={dialog === 'info'} onClose={() => setDialog(null)} />
     </div>
   );

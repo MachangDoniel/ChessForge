@@ -1,8 +1,10 @@
 import { create } from 'zustand';
 import { configureSound } from '../audio/sounds';
 import { load, save } from './storage';
+import { BOARD_THEMES, DEFAULT_BOARD_THEME, DEFAULT_PIECE_SET, PIECE_SETS } from '../ui/themes';
 
-export type BoardTheme = 'forge' | 'ocean' | 'emerald' | 'midnight';
+/** Id from BOARD_THEMES (src/ui/themes.ts). */
+export type BoardTheme = string;
 export type AnimationSpeed = 'off' | 'fast' | 'normal' | 'slow';
 
 export interface Settings {
@@ -12,6 +14,8 @@ export interface Settings {
   showCoordinates: boolean;
   animation: AnimationSpeed;
   boardTheme: BoardTheme;
+  /** Id from PIECE_SETS (src/ui/themes.ts). */
+  pieceSet: string;
   autoFlipLocal: boolean;
   haptics: boolean;
 }
@@ -19,7 +23,7 @@ export interface Settings {
 const KEY = 'chessforge.settings.v1';
 const DEFAULTS: Settings = {
   sound: true, volume: 0.7, showLegalMoves: true, showCoordinates: true, animation: 'normal',
-  boardTheme: 'forge', autoFlipLocal: false, haptics: true,
+  boardTheme: DEFAULT_BOARD_THEME, pieceSet: DEFAULT_PIECE_SET, autoFlipLocal: false, haptics: true,
 };
 
 export const ANIMATION_MS: Record<AnimationSpeed, number> = { off: 0, fast: 110, normal: 190, slow: 320 };
@@ -30,6 +34,9 @@ interface SettingsStore extends Settings {
 
 export const useSettings = create<SettingsStore>((setState, get) => {
   const initial = { ...DEFAULTS, ...load<Partial<Settings>>(KEY, {}) };
+  // Themes from older versions (forge, ocean, ...) fall back to the defaults.
+  if (!BOARD_THEMES.some((t) => t.id === initial.boardTheme)) initial.boardTheme = DEFAULT_BOARD_THEME;
+  if (!PIECE_SETS.some((t) => t.id === initial.pieceSet)) initial.pieceSet = DEFAULT_PIECE_SET;
   configureSound({ enabled: initial.sound, volume: initial.volume });
   return {
     ...initial,

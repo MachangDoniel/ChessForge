@@ -23,6 +23,8 @@ export interface BoardProps {
   theme: string;
   /** Called when the user interacts with a read-only board (e.g. to exit review mode). */
   onReadOnlyInteract?: () => void;
+  /** Right-click (or long-press on touch) on a piece: show how it moves. */
+  onPieceInfo?: (pieceId: string) => void;
 }
 
 interface Layout {
@@ -297,7 +299,11 @@ export function Board(props: BoardProps) {
       onPointerUp={(e) => endDrag(e, false)}
       onPointerCancel={(e) => endDrag(e, true)}
       onKeyDown={onKeyDown}
-      onContextMenu={(e) => e.preventDefault()}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        const sq = squareAtPoint(e.clientX, e.clientY);
+        if (sq !== null && board[sq] !== 0) props.onPieceInfo?.(cv.pieces[Math.abs(board[sq])].def.id);
+      }}
       tabIndex={0}
       role="application"
       aria-label={`Chess board. ${focusSq !== null ? label(focusSq) : 'Use arrow keys and Enter to move pieces.'}`}

@@ -1,14 +1,9 @@
-import { ANIMATION_MS, useSettings, type AnimationSpeed, type BoardTheme } from '../../state/settings';
+import { ANIMATION_MS, useSettings, type AnimationSpeed } from '../../state/settings';
 import { Modal } from '../common/Modal';
 import { Segmented } from '../common/Segmented';
 import { Toggle } from '../common/Toggle';
-
-const THEMES: { value: BoardTheme; label: string }[] = [
-  { value: 'forge', label: 'Forge' },
-  { value: 'ocean', label: 'Ocean' },
-  { value: 'emerald', label: 'Emerald' },
-  { value: 'midnight', label: 'Midnight' },
-];
+import { PieceSvg } from '../pieces/PieceSvg';
+import { BOARD_THEMES, PIECE_SETS } from '../themes';
 
 export function SettingsPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const s = useSettings();
@@ -17,10 +12,19 @@ export function SettingsPanel({ open, onClose }: { open: boolean; onClose: () =>
       <section>
         <h3>Board</h3>
         <div className="theme-picker">
-          {THEMES.map((t) => (
-            <button key={t.value} className={`theme-swatch theme-${t.value} ${s.boardTheme === t.value ? 'active' : ''}`} onClick={() => s.set({ boardTheme: t.value })}>
+          {BOARD_THEMES.map((t) => (
+            <button key={t.id} className={`theme-swatch theme-${t.id} ${s.boardTheme === t.id ? 'active' : ''}`} onClick={() => s.set({ boardTheme: t.id })}>
               <span className="sw"><i /><i /><i /><i /></span>
               {t.label}
+            </button>
+          ))}
+        </div>
+        <h3>Pieces</h3>
+        <div className="theme-picker">
+          {PIECE_SETS.map((p) => (
+            <button key={p.id} className={`theme-swatch piece-swatch ${s.pieceSet === p.id ? 'active' : ''}`} onClick={() => s.set({ pieceSet: p.id })}>
+              <span className="ps"><PieceSvg pieceId="knight" color={0} set={p.id} /><PieceSvg pieceId="knight" color={1} set={p.id} /></span>
+              {p.label}
             </button>
           ))}
         </div>

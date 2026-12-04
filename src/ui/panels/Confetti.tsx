@@ -11,7 +11,7 @@ export function Confetti({ fire }: { fire: number }) {
     canvas.width = innerWidth * dpr;
     canvas.height = innerHeight * dpr;
     ctx.scale(dpr, dpr);
-    const colors = ['#ffcf4a', '#ff6b8b', '#7c5cff', '#2ed3c6', '#ffffff', '#ff9f43'];
+    const colors = ['#ffcf4a', '#ff6b8b', '#5fa85a', '#2ed3c6', '#ffffff', '#ff9f43'];
     const parts = Array.from({ length: 160 }, () => ({
       x: innerWidth / 2 + (Math.random() - 0.5) * 200,
       y: innerHeight * 0.35,
