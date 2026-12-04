@@ -1,0 +1,122 @@
+import { expect, test, type Page } from '@playwright/test';
+
+async function seed(page: Page, saved?: { variantId: string; opponent: 'ai' | 'local'; fen: string; tc?: string }) {
+  await page.goto('/');
+  await page.evaluate((saved) => {
+    localStorage.clear();
+    localStorage.setItem('chessforge.profile.v1', JSON.stringify({ name: 'Tester', avatar: '🦁', onboarded: true }));
+    localStorage.setItem('chessforge.seenVariants.v1', JSON.stringify(['classic', 'amazon', 'archbishop', 'chancellor']));
+    if (saved) {
+      localStorage.setItem('chessforge.savedGame.v1', JSON.stringify({
+        config: { variantId: saved.variantId, opponent: saved.opponent, aiLevel: 1, humanColor: 0, timeControlId: saved.tc ?? 'none' },
+        startFen: saved.fen, moves: [], clock: null, clockSnaps: [], takebacks: 0, savedAt: Date.now(),
+      }));
+    }
+  }, saved);
+  await page.reload();
+}
+
+async function square(page: Page, name: string, flipped = false) {
+  const box = (await page.locator('.board').first().boundingBox())!;
+  let f = name.charCodeAt(0) - 97;
+  let r = Number(name[1]) - 1;
+  if (flipped) { f = 7 - f; r = 7 - r; }
+  return { x: box.x + ((f + 0.5) * box.width) / 8, y: box.y + ((7 - r + 0.5) * box.height) / 8 };
+}
+
+async function tap(page: Page, from: string, to: string) {
+  const a = await square(page, from);
+  await page.mouse.click(a.x, a.y);
+  const b = await square(page, to);
+  await page.mouse.click(b.x, b.y);
+}
+
+test('onboarding then start each mode vs AI and get a reply', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByText("Let's go").click();
+  await page.getByPlaceholder('Your name').fill('Ada');
+  await page.getByText('Continue').click();
+  await page.getByText('Start playing').click();
+  for (const id of ['classic', 'amazon', 'archbishop', 'chancellor']) {
+    await page.locator(`.variant-card.v-${id}`).click();
+    await page.locator('.play-btn').click();
+    const ok = page.getByText("Got it, let's play!");
+    if (await ok.isVisible().catch(() => false)) await ok.click();
+    await tap(page, 'e2', 'e4');
+    await expect(page.locator('.mv').nth(1)).toBeVisible({ timeout: 15_000 });
+    await page.getByLabel('Back to home').click();
+    await page.getByRole('button', { name: 'Leave', exact: true }).click();
+  }
+  await expect(page.locator('.continue-banner')).toBeVisible();
+});
+
+test('drag and drop, undo and redo in pass & play', async ({ page }) => {
+  await seed(page, { variantId: 'chancellor', opponent: 'local', fen: 'rnbckbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBCKBNR w KQkq - 0 1' });
+  await page.locator('.continue-banner').click();
+  const a = await square(page, 'd1');
+  const b = await square(page, 'e3');
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(b.x, b.y, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator('.mv').first()).toHaveText('Ce3');
+  await page.getByLabel('Undo').click();
+  await expect(page.locator('.mv')).toHaveCount(0);
+  await page.getByLabel('Redo').click();
+  await expect(page.locator('.mv').first()).toHaveText('Ce3');
+});
+
+test('illegal moves are rejected', async ({ page }) => {
+  await seed(page, { variantId: 'classic', opponent: 'local', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' });
+  await page.locator('.continue-banner').click();
+  await tap(page, 'e2', 'e5');
+  await expect(page.locator('.mv')).toHaveCount(0);
+});
+
+test('promotion dialog offers the variant pieces', async ({ page }) => {
+  await seed(page, { variantId: 'amazon', opponent: 'local', fen: '7k/P7/8/5K2/8/8/8/8 w - - 0 1' });
+  await page.locator('.continue-banner').click();
+  await tap(page, 'a7', 'a8');
+  await expect(page.locator('.promo-choice')).toHaveCount(4);
+  await page.getByLabel('Promote to Amazon').click();
+  await expect(page.locator('.mv').first()).toHaveText(/a8=M/);
+});
+
+test('checkmating the AI shows the reward screen and progression', async ({ page }) => {
+  await seed(page, { variantId: 'archbishop', opponent: 'ai', fen: 'k7/2K5/8/8/2A5/8/8/8 w - - 0 1' });
+  await page.locator('.continue-banner').click();
+  await tap(page, 'c4', 'b6');
+  await expect(page.getByRole('heading', { name: 'Victory!' })).toBeVisible();
+  await expect(page.locator('.xp-total')).toBeVisible();
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
+  await expect(page.locator('.variant-card.v-archbishop .vc-record')).toContainText('1W');
+});
+
+test('resign and flip', async ({ page }) => {
+  await seed(page, { variantId: 'classic', opponent: 'local', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' });
+  await page.locator('.continue-banner').click();
+  await page.getByLabel('Flip').click();
+  const a = await square(page, 'e2', true);
+  await page.mouse.click(a.x, a.y);
+  const b = await square(page, 'e4', true);
+  await page.mouse.click(b.x, b.y);
+  await expect(page.locator('.mv').first()).toHaveText('e4');
+  await page.getByLabel('Resign').click();
+  await page.getByRole('button', { name: 'Resign' }).last().click();
+  await expect(page.getByRole('heading', { name: 'White wins!' })).toBeVisible();
+});
+
+test('flag fall ends the game on time', async ({ page }) => {
+  await seed(page, { variantId: 'classic', opponent: 'local', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', tc: '1+0' });
+  await page.locator('.continue-banner').click();
+  await page.evaluate(() => {
+    const realNow = performance.now.bind(performance);
+    const start = realNow();
+    // Fast-forward the monotonic clock 100× to exercise timeout handling quickly.
+    performance.now = () => start + (realNow() - start) * 100;
+  });
+  await tap(page, 'e2', 'e4');
+  await expect(page.getByText('on time')).toBeVisible({ timeout: 10_000 });
+});

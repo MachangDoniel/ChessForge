@@ -1,0 +1,62 @@
+{
+  "generator": "Fairy-Stockfish 0.0.91",
+  "variant": "archbishop",
+  "cases": [
+    {
+      "name": "start",
+      "fen": "rnbakbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBAKBNR w KQkq - 0 1",
+      "counts": [
+        22,
+        484,
+        11942,
+        292282
+      ]
+    },
+    {
+      "name": "kiwipete",
+      "fen": "r3k2r/p1ppapb1/bn2pnp1/3PN3/1p2P3/2N2A1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+      "counts": [
+        45,
+        2135,
+        96357
+      ]
+    },
+    {
+      "name": "promotion",
+      "fen": "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/a4N2/Pp1P2PP/R2A1RK1 w kq - 0 1",
+      "counts": [
+        8,
+        327,
+        12230
+      ]
+    },
+    {
+      "name": "enpassant",
+      "fen": "rnbakbnr/ppp1p1pp/8/3pPp2/8/8/PPPP1PPP/RNBAKBNR w KQkq f6 0 3",
+      "counts": [
+        33,
+        787,
+        25265
+      ]
+    },
+    {
+      "name": "hybrid-vs-king",
+      "fen": "4k3/8/8/8/3A4/8/8/4K3 w - - 0 1",
+      "counts": [
+        26,
+        107,
+        2286,
+        12229
+      ]
+    },
+    {
+      "name": "checks",
+      "fen": "r3k2r/8/8/4a3/8/8/8/R3K2R w KQkq - 0 1",
+      "counts": [
+        26,
+        1050,
+        23720
+      ]
+    }
+  ]
+}

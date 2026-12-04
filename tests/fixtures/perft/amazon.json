@@ -1,0 +1,62 @@
+{
+  "generator": "Fairy-Stockfish 0.0.91",
+  "variant": "amazon",
+  "cases": [
+    {
+      "name": "start",
+      "fen": "rnbmkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBMKBNR w KQkq - 0 1",
+      "counts": [
+        22,
+        484,
+        12483,
+        318185
+      ]
+    },
+    {
+      "name": "kiwipete",
+      "fen": "r3k2r/p1ppmpb1/bn2pnp1/3PN3/1p2P3/2N2M1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+      "counts": [
+        52,
+        2431,
+        127364
+      ]
+    },
+    {
+      "name": "promotion",
+      "fen": "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/m4N2/Pp1P2PP/R2M1RK1 w kq - 0 1",
+      "counts": [
+        8,
+        384,
+        14970
+      ]
+    },
+    {
+      "name": "enpassant",
+      "fen": "rnbmkbnr/ppp1p1pp/8/3pPp2/8/8/PPPP1PPP/RNBMKBNR w KQkq f6 0 3",
+      "counts": [
+        33,
+        850,
+        28517
+      ]
+    },
+    {
+      "name": "hybrid-vs-king",
+      "fen": "4k3/8/8/8/3M4/8/8/4K3 w - - 0 1",
+      "counts": [
+        40,
+        114,
+        3826,
+        15512
+      ]
+    },
+    {
+      "name": "checks",
+      "fen": "r3k2r/8/8/4m3/8/8/8/R3K2R w KQkq - 0 1",
+      "counts": [
+        4,
+        236,
+        4071
+      ]
+    }
+  ]
+}

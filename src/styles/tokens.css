@@ -1,0 +1,32 @@
+:root {
+  --bg-0: #0f0d1a;
+  --bg-1: #17142a;
+  --bg-2: #211d3a;
+  --bg-3: #2c2750;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.14);
+  --text: #f4f1ff;
+  --text-2: #b9b3d6;
+  --text-3: #7f78a3;
+  --gold: #ffcf4a;
+  --gold-2: #ff9f1c;
+  --good: #4ade80;
+  --bad: #ff5c7a;
+  --accent: #7c5cff;
+  --v-classic: #5b8cff;
+  --v-amazon: #a66bff;
+  --v-archbishop: #2ed3c6;
+  --v-chancellor: #ffb938;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  --font: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  color-scheme: dark;
+}
+
+.v-classic { --vc: var(--v-classic); }
+.v-amazon { --vc: var(--v-amazon); }
+.v-archbishop { --vc: var(--v-archbishop); }
+.v-chancellor { --vc: var(--v-chancellor); }

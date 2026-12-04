@@ -1,0 +1,62 @@
+{
+  "generator": "Fairy-Stockfish 0.0.91",
+  "variant": "chancellor",
+  "cases": [
+    {
+      "name": "start",
+      "fen": "rnbckbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBCKBNR w KQkq - 0 1",
+      "counts": [
+        22,
+        484,
+        11895,
+        290522
+      ]
+    },
+    {
+      "name": "kiwipete",
+      "fen": "r3k2r/p1ppcpb1/bn2pnp1/3PN3/1p2P3/2N2C1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+      "counts": [
+        50,
+        2139,
+        106494
+      ]
+    },
+    {
+      "name": "promotion",
+      "fen": "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/c4N2/Pp1P2PP/R2C1RK1 w kq - 0 1",
+      "counts": [
+        8,
+        375,
+        13602
+      ]
+    },
+    {
+      "name": "enpassant",
+      "fen": "rnbckbnr/ppp1p1pp/8/3pPp2/8/8/PPPP1PPP/RNBCKBNR w KQkq f6 0 3",
+      "counts": [
+        29,
+        765,
+        22364
+      ]
+    },
+    {
+      "name": "hybrid-vs-king",
+      "fen": "4k3/8/8/8/3C4/8/8/4K3 w - - 0 1",
+      "counts": [
+        27,
+        92,
+        2292,
+        11645
+      ]
+    },
+    {
+      "name": "checks",
+      "fen": "r3k2r/8/8/4c3/8/8/8/R3K2R w KQkq - 0 1",
+      "counts": [
+        4,
+        188,
+        3786
+      ]
+    }
+  ]
+}
