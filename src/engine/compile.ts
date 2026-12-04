@@ -1,7 +1,7 @@
 import { fileOf, onBoard, rankOf, squareCount, squareOf, type BoardGeometry } from './geometry';
 import { canCapture, canMove, type Vector } from './movement';
-import { PIECES, type PawnTraits, type PieceDefinition } from './pieces';
-import type { VariantDefinition } from './variant';
+import type { PawnTraits, PieceDefinition } from './pieces';
+import { resolvePiece, type VariantDefinition } from './variant';
 import { mulberry32 } from './util';
 
 export const WHITE = 0;
@@ -194,7 +194,7 @@ export function compileVariant(def: VariantDefinition): CompiledVariant {
   const codeByLetter: Record<string, number> = {};
   const codeById: Record<string, number> = {};
   def.pieces.forEach((id, i) => {
-    const pd = PIECES[id];
+    const pd = resolvePiece(def, id);
     if (!pd) throw new Error(`Unknown piece "${id}" in variant ${def.id}`);
     const code = i + 1;
     pieces.push(compilePiece(g, pd, code));

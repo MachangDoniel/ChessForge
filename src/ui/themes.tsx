@@ -54,3 +54,6 @@ export function BoardThemeStyles() {
   const css = BOARD_THEMES.map((t) => `.theme-${t.id}{--light:${t.light};--dark:${t.dark}}`).join('');
   return <style>{css}</style>;
 }
+
+/** CSS class giving a variant its accent colour (--vc). Player-made games share one. */
+export const variantClass = (id: string): string => (id.startsWith('custom-') ? 'v-custom' : `v-${id}`);

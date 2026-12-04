@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { BoardGeometry, CompiledVariant, PieceDefinition } from '../../engine';
 import { useSettings } from '../../state/settings';
 import { Modal } from '../common/Modal';
-import { PieceSvg } from '../pieces/PieceSvg';
+import { PieceIcon } from '../pieces/PieceSvg';
 import { MovementDiagram } from './MovementDiagram';
 
 /** Legend for MovementDiagram: which marks are slides and which are jumps. */
@@ -28,7 +28,7 @@ export function PieceGuide({ cv }: { cv: CompiledVariant }) {
       {pieces.map((p) => (
         <div key={p.id} className={`pg-row${open === p.id ? ' open' : ''}`}>
           <button className="pg-head" onClick={() => setOpen(open === p.id ? null : p.id)} aria-expanded={open === p.id}>
-            <PieceSvg pieceId={p.id} color={0} className="pg-icon" />
+            <PieceIcon def={p} color={0} className="pg-icon" />
             <span className="pg-text">
               <b>{p.name}{p.id === cv.def.featuredPiece && <span className="pg-new">New</span>}</b>
               <small>{p.description}</small>
@@ -53,7 +53,7 @@ export function PieceInfoModal({ piece, geometry, onClose }: { piece: PieceDefin
   return (
     <Modal open onClose={onClose} title={piece.name} className="piece-info">
       <div className="pi-head">
-        <PieceSvg pieceId={piece.id} color={0} className="pi-icon" />
+        <PieceIcon def={piece} color={0} className="pi-icon" />
         <p>{piece.description}</p>
       </div>
       <MovementDiagram piece={piece} geometry={geometry} theme={theme} />

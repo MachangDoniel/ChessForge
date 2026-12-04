@@ -1,4 +1,4 @@
-import { Game, moveToUci, type CompiledVariant, type Move } from '../engine';
+import { Game, moveToUci, type CompiledVariant, type Move, type VariantDefinition } from '../engine';
 import { getAiLevel, timeBudget } from './difficulty';
 import { MATE, Searcher, isMateScore, type RootScore } from './search';
 
@@ -10,6 +10,8 @@ export interface ThinkRequest {
   readonly clock?: { remainingMs: number; incrementMs: number };
   /** Seed for reproducible tests; random when omitted. */
   readonly seed?: number;
+  /** For player-made variants: the definition, since the worker has no copy of it. */
+  readonly customVariant?: VariantDefinition;
 }
 
 export interface ThinkResult {

@@ -1,5 +1,5 @@
 import type { CompiledVariant } from '../../engine';
-import { PieceSvg } from '../pieces/PieceSvg';
+import { PieceIcon } from '../pieces/PieceSvg';
 import { Clock } from './Clock';
 
 interface Props {
@@ -35,7 +35,7 @@ export function PlayerBar(p: Props) {
         <div className="captured" aria-label="Captured pieces">
           {p.captured.map((code, i) => (
             <span key={i} className={`cap ${i > 0 && p.captured[i - 1] === code ? 'stack' : ''}`}>
-              <PieceSvg pieceId={p.cv.pieces[code].def.id} color={enemy} />
+              <PieceIcon def={p.cv.pieces[code].def} color={enemy} />
             </span>
           ))}
           {p.advantage > 0 && <span className="advantage">+{p.advantage}</span>}

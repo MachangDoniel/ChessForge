@@ -1,3 +1,4 @@
+import { AdSlot } from '../../monetization/AdSlot';
 import { useEffect, useState } from 'react';
 import { getAiLevel } from '../../ai/difficulty';
 import { play as playSound } from '../../audio/sounds';
@@ -145,6 +146,7 @@ export function GameOverModal({ result, config, reward, onRematch, onReview, onN
           <button className="btn" onClick={onHome}><Icon name="home" /> Home</button>
         </div>
       </div>
+      <AdSlot placement="gameOver" />
     </Modal>
   );
 }

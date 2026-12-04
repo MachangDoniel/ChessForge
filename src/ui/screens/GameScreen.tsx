@@ -1,3 +1,4 @@
+import { variantClass } from '../themes';
 import { useEffect, useMemo, useState } from 'react';
 import { getAiLevel } from '../../ai/difficulty';
 import { TIME_CONTROL_PRESETS } from '../../clock/chessClock';
@@ -126,7 +127,7 @@ export function GameScreen() {
   );
 
   return (
-    <div className={`game-screen v-${config.variantId}`}>
+    <div className={`game-screen ${variantClass(config.variantId)}`}>
       <header className="game-top">
         <button className="icon-btn ghost" onClick={() => (view.phase === 'over' ? leaveAndGo() : setDialog('leave'))} aria-label="Back to home">
           <Icon name="back" />

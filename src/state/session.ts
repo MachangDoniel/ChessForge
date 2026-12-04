@@ -7,7 +7,7 @@ import {
   Game, Position, moveFromUci, timeoutResult, type Color, type GameResult, type Move, type MoveRecord,
 } from '../engine';
 import type { GameSummary, Outcome, Reward } from '../progression/progression';
-import { getCompiledVariant } from '../variants';
+import { getCompiledVariant, getVariant, isCustomVariant } from '../variants';
 import { useProfile } from './profile';
 import { useSettings } from './settings';
 import { load, remove, save } from './storage';
@@ -198,6 +198,11 @@ class GameSession {
     if (!byAi && useSettings.getState().haptics) haptic(rec.captured ? [12, 30, 12] : 10);
   }
 
+  /** Player-made variants travel with each AI request, since the worker has its own registry. */
+  private customVariant() {
+    return isCustomVariant(this.config.variantId) ? getVariant(this.config.variantId) : undefined;
+  }
+
   private async maybeAiTurn(): Promise<void> {
     if (this.config.opponent !== 'ai' || this.phase !== 'playing' || this.humanTurn) return;
     const token = ++this.aiToken;
@@ -208,6 +213,7 @@ class GameSession {
     try {
       const res = await this.ai.think({
         variantId: this.config.variantId,
+        customVariant: this.customVariant(),
         startFen: this.game.startFen,
         moves: this.game.uciHistory,
         level: this.config.aiLevel,
@@ -382,7 +388,7 @@ class GameSession {
     const ply = this.game.cursor;
     let humanScore: number;
     try {
-      humanScore = await this.ai.assess({ variantId: this.config.variantId, startFen: this.game.startFen, moves: this.game.uciHistory });
+      humanScore = await this.ai.assess({ variantId: this.config.variantId, customVariant: this.customVariant(), startFen: this.game.startFen, moves: this.game.uciHistory });
     } catch {
       return;
     }

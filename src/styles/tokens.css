@@ -34,3 +34,4 @@
 .v-amazon { --vc: var(--v-amazon); }
 .v-archbishop { --vc: var(--v-archbishop); }
 .v-chancellor { --vc: var(--v-chancellor); }
+.v-custom { --vc: var(--gold); }

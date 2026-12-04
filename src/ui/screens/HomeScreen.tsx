@@ -2,7 +2,10 @@ import { useMemo, useState } from 'react';
 import { getAiLevel } from '../../ai/difficulty';
 import { play as playSound } from '../../audio/sounds';
 import { Position } from '../../engine';
+import { AdSlot } from '../../monetization/AdSlot';
+import { usePro } from '../../monetization/purchases';
 import { levelProgress, masteryStars } from '../../progression/progression';
+import { useCustom } from '../../state/custom';
 import { useProfile } from '../../state/profile';
 import { resumeSavedGame, useSession } from '../../state/session';
 import { useSettings } from '../../state/settings';
@@ -10,7 +13,8 @@ import { useUi } from '../../state/ui';
 import { VARIANTS, getCompiledVariant, getVariant } from '../../variants';
 import { Board } from '../board/Board';
 import { Icon } from '../icons';
-import { PieceSvg } from '../pieces/PieceSvg';
+import { PieceIcon, PieceSvg } from '../pieces/PieceSvg';
+import { variantClass } from '../themes';
 import { NewGameSheet } from './NewGameSheet';
 
 const noTargets = () => new Map();
@@ -30,10 +34,14 @@ export function HomeScreen() {
   const saved = useSession((s) => s.savedGame);
   const settings = useSettings();
   const { setupFor, openSetup, go, openPanel } = useUi();
-  const [preview, setPreview] = useState(VARIANTS[0].id);
+  const [hovered, setPreview] = useState(VARIANTS[0].id);
+  const myGames = useCustom((s) => s.variants);
+  // Falls back to Classic if the previewed game was deleted.
+  const preview = [...VARIANTS, ...myGames].some((v) => v.id === hovered) ? hovered : VARIANTS[0].id;
   const { cv, board } = useStartBoard(preview);
   const lvl = levelProgress(progress.xp);
   const unlocked = Object.keys(progress.achievements).length;
+  const isPro = usePro((s) => s.isPro);
 
   const resume = () => {
     if (resumeSavedGame()) go('game');
@@ -114,9 +122,40 @@ export function HomeScreen() {
           })}
         </div>
 
+        {myGames.length > 0 && (
+          <>
+            <h2 className="panel-label">My games</h2>
+            <div className="variant-list">
+              {myGames.map((v) => (
+                <button
+                  key={v.id}
+                  className={`variant-card ${variantClass(v.id)}${preview === v.id ? ' previewing' : ''}`}
+                  onClick={() => { playSound('click'); openSetup(v.id); }}
+                  onPointerEnter={() => setPreview(v.id)}
+                  onFocus={() => setPreview(v.id)}
+                >
+                  <span className="vc-piece"><PieceIcon def={v.customPieces?.[0] ?? { id: 'king', letter: 'K' }} color={0} /></span>
+                  <span className="vc-body">
+                    <b className="vc-name">{v.name}</b>
+                    <span className="vc-tag">{v.tagline}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
         <button className="btn primary huge" onClick={() => { playSound('click'); openSetup(preview); }}>
           Play {getVariant(preview).name}
         </button>
+
+        {!isPro && (
+          <button className="pro-banner" onClick={() => openPanel('pro')}>
+            <PieceSvg pieceId="amazon" color={0} set="regal" />
+            <span><b>Go Pro</b><small>Create your own pieces, setups and board styles.</small></span>
+          </button>
+        )}
+        <AdSlot placement="home" />
 
         <footer className="home-foot">
           <span>{progress.gamesPlayed} games</span>

@@ -14,8 +14,23 @@ for (const v of VARIANTS) validateVariant(v);
 
 const compiled = new Map<string, CompiledVariant>();
 
+/** Player-made variants (already checked with checkCustomVariant), by id. */
+const custom = new Map<string, VariantDefinition>();
+
+export function registerCustomVariant(def: VariantDefinition): void {
+  custom.set(def.id, deepFreeze(structuredClone(def)));
+  compiled.delete(def.id);
+}
+
+export function unregisterCustomVariant(id: string): void {
+  custom.delete(id);
+  compiled.delete(id);
+}
+
+export const isCustomVariant = (id: string): boolean => custom.has(id);
+
 export function getVariant(id: string): VariantDefinition {
-  const v = VARIANTS.find((x) => x.id === id);
+  const v = VARIANTS.find((x) => x.id === id) ?? custom.get(id);
   if (!v) throw new Error(`Unknown variant "${id}"`);
   return v;
 }

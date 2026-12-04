@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import type { Color, CompiledVariant } from '../../engine';
-import { PieceSvg } from '../pieces/PieceSvg';
+import { PieceIcon } from '../pieces/PieceSvg';
 
 interface Props {
   cv: CompiledVariant;
@@ -40,7 +40,7 @@ export function PromotionDialog({ cv, color, codes, column, fromTop, files, onPi
           const def = cv.pieces[code].def;
           return (
             <button key={code} className="promo-choice" onClick={() => onPick(code)} title={`${def.name} (${i + 1})`} aria-label={`Promote to ${def.name}`}>
-              <PieceSvg pieceId={def.id} color={color} />
+              <PieceIcon def={def} color={color} />
             </button>
           );
         })}

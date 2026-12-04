@@ -133,6 +133,9 @@ const shapes: Record<string, ReactNode> = {
 
 export interface PieceSvgProps {
   pieceId: string;
+  /** Custom pieces: the built-in shape to draw, plus the letter shown on a badge. */
+  look?: string;
+  letter?: string;
   /** 0 = white, 1 = black */
   color: 0 | 1;
   className?: string;
@@ -140,7 +143,7 @@ export interface PieceSvgProps {
   set?: string;
 }
 
-export const PieceSvg = memo(function PieceSvg({ pieceId, color, className, set }: PieceSvgProps) {
+export const PieceSvg = memo(function PieceSvg({ pieceId, color, className, set, look, letter }: PieceSvgProps) {
   const chosen = useSettings((s) => s.pieceSet);
   const ps = pieceSetOf(set ?? chosen);
   const colors = color === 0 ? ps.white : ps.black;
@@ -150,8 +153,14 @@ export const PieceSvg = memo(function PieceSvg({ pieceId, color, className, set 
   return (
     <svg viewBox="0 0 100 100" className={className} aria-hidden="true" focusable="false" style={{ ['--ink' as string]: ink }}>
       <g fill={fill} stroke={ps.stroke} strokeWidth={ps.strokeWidth} strokeLinejoin="round">
-        {shapes[pieceId] ?? shapes.pawn}
+        {shapes[pieceId] ?? shapes[look ?? 'pawn'] ?? shapes.pawn}
       </g>
+      {!shapes[pieceId] && letter && (
+        <g>
+          <circle cx="68" cy="66" r="15" fill="#f3c24f" stroke={ps.stroke} strokeWidth="2.5" />
+          <text x="68" y="72" textAnchor="middle" fontSize="18" fontWeight="800" fontFamily="system-ui, sans-serif" fill="#2b1d05">{letter}</text>
+        </g>
+      )}
     </svg>
   );
 });
@@ -176,4 +185,9 @@ export function PieceDefs() {
       </defs>
     </svg>
   );
+}
+
+/** Draws a piece from its definition (works for built-in and custom pieces). */
+export function PieceIcon({ def, color, className }: { def: { id: string; look?: string; letter: string }; color: 0 | 1; className?: string }) {
+  return <PieceSvg pieceId={def.id} look={def.look} letter={def.letter} color={color} className={className} />;
 }

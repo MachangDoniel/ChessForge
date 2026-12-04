@@ -1,3 +1,4 @@
+import { variantClass } from '../themes';
 import { useState } from 'react';
 import { AI_LEVELS } from '../../ai/difficulty';
 import { play as playSound } from '../../audio/sounds';
@@ -9,7 +10,8 @@ import { configFromSetup, useUi, type LastSetup } from '../../state/ui';
 import { getVariant } from '../../variants';
 import { Modal } from '../common/Modal';
 import { Icon } from '../icons';
-import { PieceSvg } from '../pieces/PieceSvg';
+import { PIECES, resolvePiece } from '../../engine';
+import { PieceIcon, PieceSvg } from '../pieces/PieceSvg';
 import { VariantInfo } from '../variant/VariantInfo';
 
 export function NewGameSheet({ variantId, onClose }: { variantId: string; onClose: () => void }) {
@@ -35,9 +37,9 @@ export function NewGameSheet({ variantId, onClose }: { variantId: string; onClos
 
   return (
     <>
-      <Modal open onClose={onClose} className={`setup v-${variantId}`}>
+      <Modal open onClose={onClose} className={`setup ${variantClass(variantId)}`}>
         <div className="setup-head">
-          <span className="setup-piece"><PieceSvg pieceId={variant.featuredPiece ?? 'queen'} color={0} /></span>
+          <span className="setup-piece"><PieceIcon def={resolvePiece(variant, variant.featuredPiece ?? 'queen') ?? PIECES.queen} color={0} /></span>
           <div>
             <h2>{variant.name}</h2>
             <p>{variant.tagline}</p>

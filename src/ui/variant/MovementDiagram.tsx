@@ -1,5 +1,5 @@
 import { fileOf, previewMovement, rankOf, squareOf, type BoardGeometry, type PieceDefinition } from '../../engine';
-import { PieceSvg } from '../pieces/PieceSvg';
+import { PieceIcon } from '../pieces/PieceSvg';
 
 const PART_CLASS = ['part-a', 'part-b', 'part-c'];
 
@@ -19,7 +19,7 @@ export function MovementDiagram({ piece, geometry, theme }: { piece: PieceDefini
       const m = marks.get(sq);
       cells.push(
         <div key={sq} className={`mini-sq ${(fileOf(g, sq) + rankOf(g, sq)) % 2 === 1 ? 'light' : 'dark'}`}>
-          {sq === origin && <PieceSvg pieceId={piece.id} color={0} className="mini-piece" />}
+          {sq === origin && <PieceIcon def={piece} color={0} className="mini-piece" />}
           {m && <span className={`mini-mark ${PART_CLASS[m.part]}`} style={{ animationDelay: `${m.step * 70 + m.part * 250}ms` }} />}
         </div>,
       );

@@ -1,3 +1,6 @@
+import { usePro } from '../../monetization/purchases';
+import { useUi } from '../../state/ui';
+import { Icon } from '../icons';
 import { ANIMATION_MS, useSettings, type AnimationSpeed } from '../../state/settings';
 import { Modal } from '../common/Modal';
 import { Segmented } from '../common/Segmented';
@@ -7,14 +10,19 @@ import { BOARD_THEMES, PIECE_SETS } from '../themes';
 
 export function SettingsPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const s = useSettings();
+  const isPro = usePro((p) => p.isPro);
+  const openPanel = useUi((u) => u.openPanel);
+  /** Pro items open the Pro screen for free users instead of applying. */
+  const pick = (pro: boolean, apply: () => void) => (pro && !isPro ? openPanel('pro') : apply());
+  const lock = (pro: boolean) => pro && !isPro && <span className="lock" aria-label="Pro"><Icon name="lock" size={12} /></span>;
   return (
     <Modal open={open} onClose={onClose} title="Settings" className="settings">
       <section>
         <h3>Board</h3>
         <div className="theme-picker">
           {BOARD_THEMES.map((t) => (
-            <button key={t.id} className={`theme-swatch theme-${t.id} ${s.boardTheme === t.id ? 'active' : ''}`} onClick={() => s.set({ boardTheme: t.id })}>
-              <span className="sw"><i /><i /><i /><i /></span>
+            <button key={t.id} className={`theme-swatch theme-${t.id} ${s.boardTheme === t.id ? 'active' : ''}`} onClick={() => pick(t.pro, () => s.set({ boardTheme: t.id }))}>
+              <span className="sw"><i /><i /><i /><i /></span>{lock(t.pro)}
               {t.label}
             </button>
           ))}
@@ -22,7 +30,7 @@ export function SettingsPanel({ open, onClose }: { open: boolean; onClose: () =>
         <h3>Pieces</h3>
         <div className="theme-picker">
           {PIECE_SETS.map((p) => (
-            <button key={p.id} className={`theme-swatch piece-swatch ${s.pieceSet === p.id ? 'active' : ''}`} onClick={() => s.set({ pieceSet: p.id })}>
+            <button key={p.id} className={`theme-swatch piece-swatch ${s.pieceSet === p.id ? 'active' : ''}`} onClick={() => pick(p.pro, () => s.set({ pieceSet: p.id }))}>{lock(p.pro)}
               <span className="ps"><PieceSvg pieceId="knight" color={0} set={p.id} /><PieceSvg pieceId="knight" color={1} set={p.id} /></span>
               {p.label}
             </button>

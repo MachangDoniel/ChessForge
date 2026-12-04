@@ -1,5 +1,5 @@
 import type { BoardGeometry } from './geometry';
-import type { PieceId } from './pieces';
+import { PIECES, type PieceDefinition, type PieceId } from './pieces';
 
 export interface CastlingSideRule {
   /** FEN letter for this right from White's perspective ('K' = kingside, 'Q' = queenside). */
@@ -41,6 +41,13 @@ export interface VariantDefinition {
   readonly instructions: readonly InstructionBlock[];
   readonly featuredPiece?: PieceId;
   readonly difficulty: 'Familiar' | 'Moderate' | 'Wild';
+  /** Player-made pieces used by this variant (ids start with "cp-"). Built-ins come from PIECES. */
+  readonly customPieces?: readonly PieceDefinition[];
+}
+
+/** The definition of a piece in a variant: one of its custom pieces, else a built-in. */
+export function resolvePiece(def: VariantDefinition, id: PieceId): PieceDefinition | undefined {
+  return def.customPieces?.find((p) => p.id === id) ?? (Object.hasOwn(PIECES, id) ? PIECES[id] : undefined);
 }
 
 export const STANDARD_CASTLING: CastlingRule = Object.freeze({

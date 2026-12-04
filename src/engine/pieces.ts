@@ -33,6 +33,8 @@ export interface PieceDefinition {
   readonly traits: PieceTraits;
   /** One-line plain-language description of how it moves. */
   readonly description: string;
+  /** Display hint for UIs: the built-in piece shape a custom piece is drawn with. */
+  readonly look?: string;
 }
 
 const QUEEN_MOVES = slide(ALL_DIRECTIONS);

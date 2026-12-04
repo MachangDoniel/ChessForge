@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Keyb
 import { fileOf, rankOf, squareName, squareOf, type Color, type CompiledVariant, type Move } from '../../engine';
 import { play as playSound } from '../../audio/sounds';
 import type { AnimationHint } from '../../state/session';
-import { PieceSvg } from '../pieces/PieceSvg';
+import { PieceIcon } from '../pieces/PieceSvg';
 import { PromotionDialog } from './PromotionDialog';
 
 export interface BoardProps {
@@ -322,7 +322,7 @@ export function Board(props: BoardProps) {
 
         {layout.exiting.map((p) => (
           <div key={`x${p.id}`} className="piece exiting" style={{ transform: transformFor(p.sq) }}>
-            <PieceSvg pieceId={cv.pieces[Math.abs(p.piece)].def.id} color={colorOf(p.piece)} />
+            <PieceIcon def={cv.pieces[Math.abs(p.piece)].def} color={colorOf(p.piece)} />
           </div>
         ))}
         {layout.ids.map((id, sq) => {
@@ -339,7 +339,7 @@ export function Board(props: BoardProps) {
               className={`piece${sq === selected ? ' lifted' : ''}${movableColor !== null && colorOf(p) === movableColor ? ' movable' : ''}`}
               style={{ transform: transformFor(sq) }}
             >
-              <PieceSvg pieceId={cv.pieces[Math.abs(p)].def.id} color={colorOf(p)} />
+              <PieceIcon def={cv.pieces[Math.abs(p)].def} color={colorOf(p)} />
             </div>
           );
         })}

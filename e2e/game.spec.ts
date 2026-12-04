@@ -131,3 +131,50 @@ test('pieces tab and right-click explain how a piece moves', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Archbishop' })).toBeVisible();
   await expect(page.getByText('Jumps: can leap over pieces').last()).toBeVisible();
 });
+
+test('Pro (demo): unlock, make a piece, build a setup and play it', async ({ page }) => {
+  await seed(page);
+  await page.getByRole('button', { name: 'Create' }).first().click();
+  // Creating needs Pro: the paywall opens instead.
+  await page.getByRole('button', { name: 'New piece' }).click();
+  await page.getByRole('button', { name: 'Unlock Pro (demo)' }).click();
+  await expect(page.getByText('Pro is active')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'New piece' }).click();
+  await page.getByPlaceholder('e.g. Dragon').fill('Dragon');
+  await page.getByRole('checkbox', { name: 'Diagonals' }).check();
+  await expect(page.locator('.pe-desc')).toContainText('slides diagonally');
+  await page.getByRole('button', { name: 'Save piece' }).click();
+  await expect(page.locator('.mini-card', { hasText: 'Dragon' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'New setup' }).click();
+  await page.getByLabel('Name').fill('Dragon test');
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await page.getByTitle('White King').click();
+  await page.getByRole('button', { name: /^e1/ }).click();
+  await page.getByTitle('White Dragon').click();
+  await page.getByRole('button', { name: /^d1/ }).click();
+  await page.getByTitle('Black King').click();
+  await page.getByRole('button', { name: /^e8/ }).click();
+  await page.getByRole('checkbox', { name: /Castling/ }).uncheck();
+  await page.getByRole('button', { name: 'Save and play' }).click();
+
+  await page.locator('.play-btn').click();
+  const ok = page.getByText("Got it, let's play!");
+  if (await ok.isVisible().catch(() => false)) await ok.click();
+  await expect(page.locator('.board .piece')).toHaveCount(3);
+  await expect(page.locator('.game-title b')).toHaveText('Dragon test');
+});
+
+test('a shared game link opens for anyone', async ({ page }) => {
+  await seed(page);
+  const def = {
+    id: 'custom-shared1', name: 'Shared knights', startFen: '4k3/8/8/8/8/8/8/1N2K1N1 w - - 0 1',
+    pieces: ['king', 'knight'], promotion: [], rules: {}, customPieces: [],
+  };
+  const b64 = btoa(JSON.stringify(def)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  await page.goto(`/#/g/${b64}`);
+  await expect(page.getByText('Shared game added to My games.')).toBeVisible();
+  await expect(page.locator('.setup h2')).toHaveText('Shared knights');
+});
