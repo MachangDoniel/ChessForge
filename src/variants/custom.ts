@@ -137,8 +137,20 @@ function parseMovement(v: unknown): Movement {
   });
 }
 
+/**
+ * Longest description a shared piece may carry. describeBlocks() generates up to ~300 characters
+ * for a piece using every move block with ranges, so this must stay above that (see tests).
+ */
+export const MAX_PIECE_DESCRIPTION = 500;
+
 function parseCustomPiece(v: unknown): PieceDefinition {
-  if (!isObj(v) || !str(v.id, 20) || !str(v.name, 20) || !str(v.letter, 1) || !str(v.look, 10) || !str(v.description, 200)) throw new CustomError('Bad custom piece.');
+  if (!isObj(v)) throw new CustomError('Bad custom piece.');
+  const label = str(v.name, 40) ? `"${v.name}"` : 'A custom piece';
+  if (!str(v.id, 20)) throw new CustomError(`${label} has an invalid id.`);
+  if (!str(v.name, 20)) throw new CustomError(`${label}: the name must be at most 20 characters.`);
+  if (!str(v.letter, 1)) throw new CustomError(`${label} needs a single-letter symbol.`);
+  if (!str(v.look, 10)) throw new CustomError(`${label} has an invalid look.`);
+  if (!str(v.description, MAX_PIECE_DESCRIPTION)) throw new CustomError(`${label} has a description that is too long.`);
   if (!FREE_LETTERS.includes(v.letter)) throw new CustomError('Custom piece letter is taken.');
   if (!PIECE_LOOKS.includes(v.look as (typeof PIECE_LOOKS)[number])) throw new CustomError('Bad piece look.');
   const movement = parseMovement(v.movement);

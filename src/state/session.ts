@@ -5,6 +5,7 @@ import { haptic, play as playSound } from '../audio/sounds';
 import { ChessClock, TIME_CONTROL_PRESETS, type ClockSnapshot, type TimeControl } from '../clock/chessClock';
 import {
   Game, Position, moveFromUci, timeoutResult, type Color, type GameResult, type Move, type MoveRecord,
+  type CompiledVariant,
 } from '../engine';
 import type { GameSummary, Outcome, Reward } from '../progression/progression';
 import { getCompiledVariant, getVariant, isCustomVariant } from '../variants';
@@ -30,6 +31,11 @@ export interface AnimationHint {
 
 export interface SessionView {
   readonly config: GameConfig;
+  /**
+   * The compiled rules this game is actually played with. Screens must render with this (not a
+   * fresh lookup by id): a custom game can be edited and re-saved while a game of it is running.
+   */
+  readonly cv: CompiledVariant;
   readonly gameId: number;
   /** Board being displayed (live position, or a past one while reviewing). */
   readonly board: Int8Array;
@@ -502,6 +508,7 @@ class GameSession {
     }
     const view: SessionView = {
       config: this.config,
+      cv: g.cv,
       gameId: this.gameId,
       board,
       turn: reviewing ? g.sideToMoveAt(ply) : g.turn,

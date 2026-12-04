@@ -31,10 +31,14 @@ export class Position {
   /** Hash of the position before each move made (for repetition detection). */
   private histLo: number[] = [];
   private histHi: number[] = [];
+  /** Per-square stamps used to de-duplicate targets of overlapping (compound) pieces. */
+  private readonly targetStamp: Int32Array;
+  private stampId = 0;
 
   constructor(cv: CompiledVariant) {
     this.cv = cv;
     this.board = new Int8Array(cv.nsq);
+    this.targetStamp = new Int32Array(cv.nsq);
   }
 
   static fromFen(cv: CompiledVariant, fen: string): Position {
@@ -243,13 +247,22 @@ export class Position {
       const piece = cv.pieces[code];
       const pawn = piece.pawn;
       const rays = piece.moveRays[us][from];
+      // Overlapping components (e.g. rook slide + king step) reach some squares twice: emit once.
+      const dedupe = piece.overlapping;
+      const stamp = this.targetStamp;
+      const id = dedupe ? ++this.stampId : 0;
       for (let r = 0; r < rays.length; r++) {
         const ray = rays[r];
         const sqs = ray.sqs;
         for (let i = 0; i < sqs.length; i++) {
           const to = sqs[i];
           const q = board[to];
+          if (dedupe && stamp[to] === id) {
+            if (q === 0) continue;
+            break;
+          }
           if (q === 0) {
+            if (dedupe && (ray.move || (pawn && ray.capture && epAllowed && to === this.ep))) stamp[to] = id;
             if (pawn && ray.capture && !ray.move && epAllowed && to === this.ep && pawn.enPassant) {
               out.push(encodeMove(from, to, 0, FLAG_EP));
             } else if (ray.move) {
@@ -259,6 +272,7 @@ export class Position {
             continue;
           }
           if (q * sign < 0 && ray.capture) {
+            if (dedupe) stamp[to] = id;
             if (pawn && rankOf(g, to) === lastRank) this.pushPromotions(out, from, to);
             else out.push(encodeMove(from, to));
           }

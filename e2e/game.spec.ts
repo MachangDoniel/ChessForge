@@ -178,3 +178,34 @@ test('a shared game link opens for anyone', async ({ page }) => {
   await expect(page.getByText('Shared game added to My games.')).toBeVisible();
   await expect(page.locator('.setup h2')).toHaveText('Shared knights');
 });
+
+test('editing a custom game while a game of it is open does not crash the game screen', async ({ page }) => {
+  await seed(page);
+  const crashed = await page.evaluate(async () => {
+    const c = await import('/src/variants/custom.ts');
+    const customStore = await import('/src/state/custom.ts');
+    const sess = await import('/src/state/session.ts');
+    const ui = await import('/src/state/ui.ts');
+    const dragon = c.buildPiece({ id: 'cp-dragon01', name: 'Dragon', letter: 'D', look: 'knight', blocks: [{ block: 'knight' }, { block: 'rook' }] });
+    const def = {
+      id: 'custom-edit0001', name: 'Edit test', tagline: 'x', geometry: { files: 8, ranks: 8 },
+      pieces: ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn', 'cp-dragon01'],
+      startFen: 'rnbdkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBDKBNR w KQkq - 0 1', promotion: ['queen', 'rook'],
+      rules: { castling: true, enPassant: true, fiftyMoveRule: true, repetitionCount: 3 },
+      instructions: [], customPieces: [dragon], difficulty: 'Wild',
+    };
+    customStore.useCustom.getState().saveVariant(def);
+    sess.startGame({ variantId: def.id, opponent: 'local', aiLevel: 1, humanColor: 0, timeControlId: 'none' });
+    ui.useUi.getState().go('game');
+    await new Promise((r) => setTimeout(r, 300));
+    ui.useUi.getState().go('create');
+    // Same game id, different roster order (and the queen removed).
+    customStore.useCustom.getState().saveVariant({ ...def, pieces: ['cp-dragon01', 'king', 'rook', 'bishop', 'knight', 'pawn'], promotion: ['rook'] });
+    ui.useUi.getState().go('game');
+    await new Promise((r) => setTimeout(r, 400));
+    return !!document.querySelector('.crash-card');
+  });
+  expect(crashed).toBe(false);
+  await tap(page, 'e2', 'e4');
+  await expect(page.locator('.mv').first()).toHaveText('e4');
+});

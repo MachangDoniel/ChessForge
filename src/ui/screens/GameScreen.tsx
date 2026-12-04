@@ -2,7 +2,6 @@ import { variantClass } from '../themes';
 import { useEffect, useMemo, useState } from 'react';
 import { getAiLevel } from '../../ai/difficulty';
 import { TIME_CONTROL_PRESETS } from '../../clock/chessClock';
-import { getCompiledVariant } from '../../variants';
 import { levelProgress } from '../../progression/progression';
 import { useProfile } from '../../state/profile';
 import { legalTargets, leaveGame, session, startGame, useSession, type SessionView } from '../../state/session';
@@ -22,7 +21,7 @@ import { VariantInfo } from '../variant/VariantInfo';
 type Dialog = null | 'resign' | 'restart' | 'info' | 'leave';
 
 function useDerived(view: SessionView) {
-  const cv = getCompiledVariant(view.config.variantId);
+  const cv = view.cv;
   return useMemo(() => {
     const captured: [number[], number[]] = [[], []];
     for (const r of view.history.slice(0, view.reviewPly ?? view.history.length)) {
@@ -145,6 +144,7 @@ export function GameScreen() {
           {bar((orientation ^ 1) as 0 | 1, 'top')}
           <div className="board-wrap">
             <Board
+              key={view.gameId}
               cv={cv}
               board={view.board}
               orientation={orientation}

@@ -36,6 +36,11 @@ export interface CompiledPiece {
   readonly pushVectors: readonly [Vector[], Vector[]];
   /** Number of reachable squares on an empty board, per square (White's perspective). */
   readonly mobility: Int8Array;
+  /**
+   * True when two movement components can reach the same square (e.g. a rook slide plus a king
+   * step). Move generation must then de-duplicate, or the same move would be produced twice.
+   */
+  readonly overlapping: boolean;
 }
 
 export interface CompiledCastleSide {
@@ -123,13 +128,20 @@ function compilePiece(g: BoardGeometry, def: PieceDefinition, code: number): Com
     }
   }
   const mobility = new Int8Array(nsq);
+  let overlapping = false;
   for (let sq = 0; sq < nsq; sq++) {
     const seen = new Set<number>();
+    for (const color of [WHITE, BLACK] as Color[]) {
+      const colorSeen = new Set<number>();
+      let colorTotal = 0;
+      for (const ray of moveRays[color][sq]) for (const t of ray.sqs) { colorSeen.add(t); colorTotal++; }
+      if (colorSeen.size < colorTotal) overlapping = true;
+    }
     for (const ray of moveRays[WHITE][sq]) for (const t of ray.sqs) seen.add(t);
     mobility[sq] = seen.size;
   }
   return {
-    code, def, royal: !!def.traits.royal, pawn: def.traits.pawn ?? null, moveRays, pushVectors, mobility,
+    code, def, royal: !!def.traits.royal, pawn: def.traits.pawn ?? null, moveRays, pushVectors, mobility, overlapping,
   };
 }
 

@@ -5,6 +5,7 @@ import { useSession } from './state/session';
 import { readSharedFromHash, useCustom } from './state/custom';
 import { useSettings } from './state/settings';
 import { useUi, type Screen } from './state/ui';
+import { ErrorBoundary } from './ui/common/ErrorBoundary';
 import { Icon } from './ui/icons';
 import { NavRail } from './ui/layout/NavRail';
 import { SettingsPanel } from './ui/panels/SettingsPanel';
@@ -81,7 +82,9 @@ export function App() {
       <BoardThemeStyles />
       <div className="shell">
         <NavRail />
-        <div className="shell-main">{renderScreen(screen, hasGame)}</div>
+        <div className="shell-main">
+          <ErrorBoundary resetKey={screen} onReset={() => go('home')}>{renderScreen(screen, hasGame)}</ErrorBoundary>
+        </div>
       </div>
       <SettingsPanel open={panel === 'settings'} onClose={() => openPanel(null)} />
       <TrophyRoom open={panel === 'trophies'} onClose={() => openPanel(null)} />

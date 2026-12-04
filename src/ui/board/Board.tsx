@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { fileOf, rankOf, squareName, squareOf, type Color, type CompiledVariant, type Move } from '../../engine';
+import { fileOf, isPromotion, moveExtra, rankOf, squareName, squareOf, type Color, type CompiledVariant, type Move } from '../../engine';
 import { play as playSound } from '../../audio/sounds';
 import type { AnimationHint } from '../../state/session';
 import { PieceIcon } from '../pieces/PieceSvg';
@@ -140,12 +140,14 @@ export function Board(props: BoardProps) {
   const isMovable = (sq: number) => movableColor !== null && board[sq] !== 0 && colorOf(board[sq]) === movableColor;
 
   const commit = (from: number, to: number, moves: Move[]) => {
-    if (moves.length > 1) {
-      setPromotion({ from, to, codes: moves.map((m) => (m >>> 16) & 0x1f) });
+    // Only a genuine promotion (several FLAG_PROMO moves) needs the picker.
+    const promos = moves.filter(isPromotion);
+    if (promos.length > 1) {
+      setPromotion({ from, to, codes: promos.map(moveExtra) });
       return;
     }
     select(null);
-    onMove(from, to, 0);
+    onMove(from, to, promos.length === 1 ? moveExtra(promos[0]) : 0);
   };
 
   const rejectAt = (sq: number) => {

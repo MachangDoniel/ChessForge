@@ -36,7 +36,7 @@ export function PromotionDialog({ cv, color, codes, column, fromTop, files, onPi
         aria-label="Choose promotion piece"
         onPointerDown={(e) => e.stopPropagation()}
       >
-        {codes.map((code, i) => {
+        {codes.filter((code) => cv.pieces[code]).map((code, i) => {
           const def = cv.pieces[code].def;
           return (
             <button key={code} className="promo-choice" onClick={() => onPick(code)} title={`${def.name} (${i + 1})`} aria-label={`Promote to ${def.name}`}>
