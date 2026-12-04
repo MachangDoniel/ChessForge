@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { CompiledVariant } from '../../engine';
 import { PieceIcon } from '../pieces/PieceSvg';
 import { Clock } from './Clock';
@@ -17,6 +18,10 @@ interface Props {
   isHuman: boolean;
   position: 'top' | 'bottom';
   winner?: boolean;
+  /** Replaces the local-game clock (online games pass their own). */
+  clock?: ReactNode;
+  /** Online: shows a dot for whether the player is connected. */
+  online?: boolean;
 }
 
 export function PlayerBar(p: Props) {
@@ -29,6 +34,7 @@ export function PlayerBar(p: Props) {
       </div>
       <div className="player-info">
         <div className="player-name">
+          {p.online !== undefined && <span className={`conn-dot${p.online ? ' on' : ''}`} title={p.online ? 'Online' : 'Disconnected'} />}
           {p.name}
           <span className="player-sub">{p.subtitle}</span>
         </div>
@@ -41,7 +47,7 @@ export function PlayerBar(p: Props) {
           {p.advantage > 0 && <span className="advantage">+{p.advantage}</span>}
         </div>
       </div>
-      {p.timed && <Clock side={p.side} active={p.isTurn} warnSound={p.isHuman} />}
+      {p.clock ?? (p.timed && <Clock side={p.side} active={p.isTurn} warnSound={p.isHuman} />)}
     </div>
   );
 }

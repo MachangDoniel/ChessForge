@@ -13,6 +13,9 @@
 - **Post-MVP** (documented only): more curated modes, then a piece editor (it already fits `PieceDefinition`), then custom armies and starting positions, then variable board sizes (`geometry` is already parameterised), then online play.
 
 
+- **M7 (2026-12-04)**: new layout and piece set, Pro with RevenueCat and ads (demo mode until real keys),
+  piece editor, setup editor, share links, online play (Cloudflare Worker + Durable Objects), GitHub Pages deploy.
+
 ## Definition of done (verification)
 - `npm run check`: typecheck, lint (including the layer-boundary rule) and Vitest.
 - **Perft suite**: Classic against published counts. Variants against Fairy-Stockfish-generated fixtures committed in `tests/fixtures/perft/*.json`.
@@ -24,3 +27,6 @@
 
 ## Explicitly excluded from MVP
 Visual movement editor · arbitrary piece creation · custom armies · starting-position editor · variable board sizes · marketplace · online multiplayer · user-uploaded movement logic.
+
+Since M7, piece creation (from move blocks), custom armies, the starting-position editor and online play exist.
+Still excluded: variable board sizes, a marketplace, user-uploaded movement logic, accounts and ratings.

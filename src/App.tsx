@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { usePro } from './monetization/purchases';
+import { joinRoom, onlineEnabled, savedRoom } from './net/online';
 import { useSession } from './state/session';
 import { readSharedFromHash, useCustom } from './state/custom';
 import { useSettings } from './state/settings';
@@ -9,6 +10,8 @@ import { NavRail } from './ui/layout/NavRail';
 import { SettingsPanel } from './ui/panels/SettingsPanel';
 import { PieceDefs } from './ui/pieces/PieceSvg';
 import { CreateScreen } from './ui/screens/CreateScreen';
+import { OnlineGameScreen } from './ui/screens/OnlineGameScreen';
+import { OnlineLobby } from './ui/screens/OnlineLobby';
 import { GameScreen } from './ui/screens/GameScreen';
 import { HomeScreen } from './ui/screens/HomeScreen';
 import { Onboarding } from './ui/screens/Onboarding';
@@ -34,6 +37,15 @@ export function App() {
   // A shared game link (#/g/...): add the game to "My games" and open its new-game sheet.
   useEffect(() => {
     const open = () => {
+      // Invite link: #/play/ABC234
+      const invite = /^#\/play\/([A-Za-z0-9]{6})$/.exec(location.hash);
+      if (invite) {
+        history.replaceState(null, '', location.pathname);
+        if (!onlineEnabled) return notify('Online play is not available on this site yet.');
+        joinRoom(invite[1]);
+        go('online-game');
+        return;
+      }
       try {
         const json = readSharedFromHash(location.hash);
         if (json === null) return;
@@ -48,6 +60,12 @@ export function App() {
       }
     };
     open();
+    // Back into the online game this tab was playing before a refresh.
+    const room = savedRoom();
+    if (onlineEnabled && room && !location.hash) {
+      joinRoom(room);
+      go('online-game');
+    }
     window.addEventListener('hashchange', open);
     return () => window.removeEventListener('hashchange', open);
   }, [importShared, go, openSetup, notify]);
@@ -83,5 +101,7 @@ function renderScreen(screen: Screen, hasGame: boolean) {
   if (screen === 'game' && hasGame) return <GameScreen />;
   if (screen === 'create') return <CreateScreen />;
   if (screen === 'setup-editor') return <SetupEditor />;
+  if (screen === 'online') return <OnlineLobby />;
+  if (screen === 'online-game') return <OnlineGameScreen />;
   return <HomeScreen />;
 }

@@ -1,7 +1,8 @@
 # ChessForge — Architecture
 
-> Scope: MVP curated chess-variant playground (Classic, Amazon, Archbishop, Chancellor).
-> See ROADMAP.md for milestones.
+> Scope: chess-variant playground (Classic, Amazon, Archbishop, Chancellor), plus Pro customisation
+> (custom pieces and setups) and online play since 2026-12-04. See ROADMAP.md for milestones.
+> The "Product context" section below is the original MVP brief; the newer layers are described at the end.
 
 ## Product context
 ChessForge is being re-scoped. It is no longer an unrestricted custom-piece creator. It becomes a **curated chess-variant playground** with four fixed modes: Classic, Amazon, Archbishop and Chancellor. Each mode has fixed rules, a fixed setup, in-app instructions, local two-player play and an AI opponent. The gameplay must feel like a polished, professional chess app (Chess.com is a UX reference only: no branding, assets or exact layout copied).
@@ -192,3 +193,51 @@ Gamification is a **pure presentation + progression layer**. It never changes ru
 - **Game-feel juice**: post-game reward screen (XP count-up, level-up burst, unlocked badges, confetti on win), check pulse, capture particle burst, smooth hover/press states, haptics (`navigator.vibrate`) on mobile, sound design for every event. All motion respects `prefers-reduced-motion`.
 - **Onboarding**: first launch walks through a 3-step intro; every variant shows its "new piece" card with an animated movement demo before the first game.
 - Persistence: `localStorage` (`progression.ts`), versioned schema.
+
+
+---
+
+## Added 2026-12-04: layout, Pro, custom games, online play
+
+### Layout and look
+- `src/ui/layout/NavRail.tsx`: left rail on wide screens, bottom tab bar on phones (hidden during a game on phones).
+  Screens: Play (home), Online, Create, plus Trophies / Settings / Pro panels (`useUi().panel`).
+- Board themes and piece sets are one registry, `src/ui/themes.tsx`; `BoardThemeStyles` turns it into
+  `.theme-<id>` CSS classes. Themes and sets flagged `pro` need ChessForge Pro and fall back to the defaults
+  when Pro is not active.
+- Pieces (`src/ui/pieces/PieceSvg.tsx`) are original SVGs. Hybrids are merged silhouettes (knight + crown,
+  knight + mitre, knight + tower). Custom pieces use a built-in shape plus a letter badge (`PieceIcon`).
+- In a game, the side panel has a Pieces tab (`src/ui/variant/PieceGuide.tsx`), and right-click / long-press on
+  a piece opens its move diagram.
+
+### Monetization (`src/monetization/`)
+- `config.ts` reads Vite env vars: `VITE_RC_WEB_KEY`, `VITE_ADSENSE_CLIENT`, `VITE_ADSENSE_SLOT_*`.
+  Missing or `demo_` values mean demo mode.
+- `purchases.ts`: RevenueCat Web Billing (`@revenuecat/purchases-js`, loaded lazily) with entitlement
+  `chessforge_pro` and the `default` offering. In demo mode a "purchase" sets a local flag and charges nothing.
+- `AdSlot.tsx`: Google AdSense on home and game over (never on the board), a labelled demo box without
+  a real id, nothing for Pro. AdMob is for Android/iOS apps only; it would plug in here if the game is wrapped as an app.
+
+### Custom pieces and variants (`src/variants/custom.ts`, pure)
+- A custom piece is built from move blocks that map one-to-one onto engine `slide` / `leap` components;
+  `estimateValue` gives it a material value from mobility, `describeBlocks` a plain-language description.
+- `VariantDefinition.customPieces` lets a variant carry its own pieces (`resolvePiece` looks there first),
+  so a custom game is self-contained: it is stored in localStorage (`src/state/custom.ts`), sent to the AI
+  worker with each request (`ThinkRequest.customVariant`), encoded in share links (`#/g/<base64url>`), and
+  sent to the multiplayer server.
+- `parseCustomVariant` is the gate for anything untrusted: strict shapes and ranges, then `validateVariant`,
+  then start-position checks (one king each, no king in check, no pawns on the first/last rank). Errors are
+  worded for players.
+
+### Online play
+- `src/net/protocol.ts`: message types shared by the site and the server.
+- `src/net/room.ts`: the authoritative room as a pure state machine (seats, moves checked with the engine,
+  clocks with increment and flag-fall, resign, draw offers, rematch with colours swapped, chat). Time is passed
+  in, so `tests/room.test.ts` drives it directly.
+- `server/` (Cloudflare Worker): `POST /rooms`, `GET /rooms/:code`, `GET /rooms/:code/ws`, `POST /quick`.
+  One Durable Object per room (`GameRoom`: WebSocket hibernation API, state in DO storage, an alarm for
+  flag-fall and for deleting idle rooms after 24 h) and one `MatchQueue` per mode + time control.
+  Only origins in `ALLOWED_ORIGINS` may create rooms or open sockets; room creation is rate limited per IP.
+- Client: `src/net/online.ts` (zustand store, WebSocket with reconnect backoff, resumes the room after a
+  refresh) and `src/ui/screens/{OnlineLobby,OnlineGameScreen}.tsx`. Invite links are `#/play/<CODE>`.
+- Identity is a random guest id per browser (`src/state/identity.ts`), also used as the RevenueCat app user id.

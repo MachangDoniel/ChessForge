@@ -15,6 +15,7 @@ interface NavItem {
 
 const ITEMS: NavItem[] = [
   { id: 'play', label: 'Play', icon: 'home', screen: 'home' },
+  { id: 'online', label: 'Online', icon: 'globe', screen: 'online' },
   { id: 'create', label: 'Create', icon: 'wand', screen: 'create' },
   { id: 'trophies', label: 'Trophies', icon: 'trophy', panel: 'trophies' },
   { id: 'settings', label: 'Settings', icon: 'settings', panel: 'settings' },
@@ -24,11 +25,11 @@ const ITEMS: NavItem[] = [
 /** Left rail on wide screens, bottom tab bar on phones (same buttons). */
 export function NavRail() {
   const { screen, panel, go, openPanel } = useUi();
-  const inGame = useSession((s) => s.view !== null) && screen === 'game';
+  const inGame = (useSession((s) => s.view !== null) && screen === 'game') || screen === 'online-game';
   const avatar = useProfile((s) => s.profile.avatar);
   const isPro = usePro((s) => s.isPro);
   const active = (it: NavItem) =>
-    it.panel ? panel === it.panel : !panel && (it.screen === screen || (it.screen === 'create' && screen === 'setup-editor'));
+    it.panel ? panel === it.panel : !panel && (it.screen === screen || (it.screen === 'create' && screen === 'setup-editor') || (it.screen === 'online' && screen === 'online-game'));
   return (
     <nav className={`nav-rail${inGame ? ' in-game' : ''}`} aria-label="Main">
       <button className="nav-logo" onClick={() => go('home')} aria-label="ChessForge home">

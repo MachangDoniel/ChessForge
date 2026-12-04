@@ -5,12 +5,12 @@ import globals from 'globals';
 
 const uiOrDom = {
   patterns: [
-    { group: ['react', 'react-dom', 'zustand', '**/ui/**', '**/state/**', '**/audio/**'], message: 'Pure layers (engine/variants/clock/ai) must not depend on UI, state or DOM code.' },
+    { group: ['react', 'react-dom', 'zustand', '**/ui/**', '**/state/**', '**/audio/**'], message: 'Pure layers (engine/variants/clock/ai/net room) must not depend on UI, state or DOM code.' },
   ],
 };
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'playwright-report', 'test-results'] },
+  { ignores: ['dist', 'node_modules', 'playwright-report', 'test-results', '**/.wrangler'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -24,7 +24,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/engine/**', 'src/variants/**', 'src/clock/**', 'src/ai/**'],
+    files: ['src/engine/**', 'src/variants/**', 'src/clock/**', 'src/ai/**', 'src/net/room.ts', 'src/net/protocol.ts'],
     rules: { 'no-restricted-imports': ['error', uiOrDom] },
   },
 );

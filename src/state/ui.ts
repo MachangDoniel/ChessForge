@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { load, save } from './storage';
 import type { GameConfig } from './session';
 
-export type Screen = 'home' | 'game' | 'create' | 'setup-editor';
+export type Screen = 'home' | 'game' | 'create' | 'setup-editor' | 'online' | 'online-game';
 /** Overlay panels that can open from anywhere (nav rail, home, game). */
 export type Panel = null | 'settings' | 'trophies' | 'pro';
 

@@ -120,3 +120,24 @@
   .clock { min-width: 92px; font-size: 1.2rem; padding: 6px 10px; }
   .game-title small { font-size: 0.75rem; }
 }
+
+/* ---------- online ---------- */
+.conn-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); align-self: center; flex: none; }
+.conn-dot.on { background: var(--good); }
+.online-wait { min-height: 100%; display: grid; place-items: center; }
+.invite-card { max-width: 92%; }
+.invite-card input { width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--bg-0); color: var(--text); font: inherit; font-size: 0.85rem; }
+.invite-card code { font-weight: 800; letter-spacing: 0.1em; color: var(--gold); }
+.result-box { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 8px; background: var(--bg-2); text-align: center; }
+.error-banner { background: rgba(229, 83, 75, 0.15); border-color: rgba(229, 83, 75, 0.45); }
+.chat { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.chat-lines { max-height: 40vh; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+.chat-lines p.mine b { color: var(--accent); }
+.chat-form { display: flex; gap: 6px; }
+.chat-form input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line-2); background: var(--bg-0); color: var(--text); font: inherit; }
+.online .controls { grid-template-columns: repeat(4, 1fr); }
+.lobby-card { padding: 16px; border-radius: var(--radius); background: var(--bg-1); border: 1px solid var(--line); max-width: 560px; }
+.lobby-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.join-row { display: flex; align-items: flex-end; gap: 8px; }
+.join-row .field { flex: 1; margin: 0; }
+.join-row input { letter-spacing: 0.15em; text-transform: uppercase; }
