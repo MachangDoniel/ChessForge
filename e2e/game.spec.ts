@@ -182,10 +182,12 @@ test('a shared game link opens for anyone', async ({ page }) => {
 test('editing a custom game while a game of it is open does not crash the game screen', async ({ page }) => {
   await seed(page);
   const crashed = await page.evaluate(async () => {
-    const c = await import('/src/variants/custom.ts');
-    const customStore = await import('/src/state/custom.ts');
-    const sess = await import('/src/state/session.ts');
-    const ui = await import('/src/state/ui.ts');
+    // App modules are loaded from the dev server by URL (a runtime path, so TypeScript doesn't resolve it).
+    const load = (path: string) => import(/* @vite-ignore */ path);
+    const c = await load('/src/variants/custom.ts');
+    const customStore = await load('/src/state/custom.ts');
+    const sess = await load('/src/state/session.ts');
+    const ui = await load('/src/state/ui.ts');
     const dragon = c.buildPiece({ id: 'cp-dragon01', name: 'Dragon', letter: 'D', look: 'knight', blocks: [{ block: 'knight' }, { block: 'rook' }] });
     const def = {
       id: 'custom-edit0001', name: 'Edit test', tagline: 'x', geometry: { files: 8, ranks: 8 },
