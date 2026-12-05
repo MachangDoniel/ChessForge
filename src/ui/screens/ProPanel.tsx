@@ -12,7 +12,7 @@ const PERKS: { icon: string; title: string; body: string }[] = [
 ];
 
 export function ProPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { mode, ready, isPro, plans, busy, error, init, purchase, restore, resetDemo } = usePro();
+  const { mode, available, ready, isPro, plans, busy, error, init, purchase, restore, resetDemo } = usePro();
   const [chosen, setChosen] = useState<string | null>(null);
   useEffect(() => { if (open) void init(); }, [open, init]);
   const selected = chosen ?? plans.find((p) => p.best)?.id ?? plans[0]?.id ?? null;
@@ -34,7 +34,7 @@ export function ProPanel({ open, onClose }: { open: boolean; onClose: () => void
         ))}
       </ul>
 
-      {!isPro && (
+      {!isPro && available && (
         <>
           {!ready && <p className="muted">Loading plans…</p>}
           <div className="pro-plans" role="radiogroup" aria-label="Plans">
@@ -54,7 +54,9 @@ export function ProPanel({ open, onClose }: { open: boolean; onClose: () => void
       )}
 
       {error && <p className="pro-error" role="alert">{error}</p>}
-      {mode === 'demo' ? (
+      {!available ? (
+        <p className="pro-note"><b>Pro is coming soon.</b> Everything else in ChessForge stays free.</p>
+      ) : mode === 'demo' ? (
         <p className="pro-note">
           <b>Demo mode:</b> no payment is taken and Pro unlocks in this browser only.
           {isPro && <> <button className="link" onClick={resetDemo}>Back to free</button></>}

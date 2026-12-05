@@ -1,12 +1,13 @@
 import { create } from 'zustand';
 import { guestId } from '../state/identity';
 import { load, remove, save } from '../state/storage';
-import { PRO_ENTITLEMENT, RC_WEB_KEY, purchasesMode } from './config';
+import { PRO_ENTITLEMENT, RC_WEB_KEY, demoUnlockAllowed, purchasesMode } from './config';
 
 /**
  * ChessForge Pro.
  *  - demo mode (no real key): plans and prices are placeholders, "buying" unlocks Pro in this
- *    browser only and charges nothing.
+ *    browser only and charges nothing. Only in dev/test builds (or VITE_PRO_DEMO=true);
+ *    a public build without a key reports `available: false` ("Pro is coming soon").
  *  - live mode (VITE_RC_WEB_KEY = rcb_…): RevenueCat Web Billing. The `default` offering's
  *    packages are the plans; Pro = the `chessforge_pro` entitlement.
  */
@@ -20,6 +21,8 @@ export interface ProPlan {
 }
 
 const DEMO_KEY = 'chessforge.demoPro.v1';
+const demo = purchasesMode === 'demo';
+const demoOn = demo && demoUnlockAllowed;
 const DEMO_PLANS: ProPlan[] = [
   { id: 'monthly', title: 'Monthly', price: '$3.99', period: 'per month' },
   { id: 'yearly', title: 'Yearly', price: '$29.99', period: 'per year', best: true },
@@ -32,6 +35,8 @@ type RcPackage = Awaited<ReturnType<RcPurchases['getOfferings']>>['all'][string]
 
 interface ProStore {
   mode: 'demo' | 'live';
+  /** False on a public build with no live store: Pro can't be bought yet. */
+  available: boolean;
   ready: boolean;
   isPro: boolean;
   plans: ProPlan[];
@@ -63,9 +68,10 @@ async function liveIsPro(): Promise<boolean> {
 
 export const usePro = create<ProStore>((set, get) => ({
   mode: purchasesMode,
-  ready: purchasesMode === 'demo',
-  isPro: purchasesMode === 'demo' ? load<boolean>(DEMO_KEY, false) : false,
-  plans: purchasesMode === 'demo' ? DEMO_PLANS : [],
+  available: !demo || demoUnlockAllowed,
+  ready: demo,
+  isPro: demoOn ? load<boolean>(DEMO_KEY, false) : false,
+  plans: demoOn ? DEMO_PLANS : [],
   busy: false,
   error: null,
 
@@ -97,6 +103,7 @@ export const usePro = create<ProStore>((set, get) => ({
     set({ busy: true, error: null });
     try {
       if (get().mode === 'demo') {
+        if (!demoUnlockAllowed) return false;
         save(DEMO_KEY, true);
         set({ isPro: true });
         return true;
@@ -117,7 +124,7 @@ export const usePro = create<ProStore>((set, get) => ({
   },
 
   restore: async () => {
-    if (get().mode === 'demo') return set({ isPro: load<boolean>(DEMO_KEY, false) });
+    if (get().mode === 'demo') return set({ isPro: demoUnlockAllowed && load<boolean>(DEMO_KEY, false) });
     if (!rc) return;
     set({ busy: true });
     try {

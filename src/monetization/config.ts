@@ -15,4 +15,9 @@ export const ADSENSE_SLOTS = {
 export const PRO_ENTITLEMENT = 'chessforge_pro';
 
 export const purchasesMode: 'demo' | 'live' = /^rcb_/.test(RC_WEB_KEY) ? 'live' : 'demo';
+/**
+ * Demo mode's free "Unlock Pro" works only in dev/test builds, or when VITE_PRO_DEMO=true.
+ * A public build without a live RevenueCat key shows "Pro is coming soon" instead.
+ */
+export const demoUnlockAllowed: boolean = env.DEV || env.VITE_PRO_DEMO === 'true';
 export const adsMode: 'demo' | 'live' = /^ca-pub-\d+$/.test(ADSENSE_CLIENT) ? 'live' : 'demo';

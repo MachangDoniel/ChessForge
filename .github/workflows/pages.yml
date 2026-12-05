@@ -29,8 +29,10 @@ jobs:
       - run: npm run build
         env:
           # Repo variables (Settings → Secrets and variables → Actions → Variables).
-          # Empty means demo mode for purchases and ads, and no online play.
+          # Empty means: Pro shows "coming soon", demo ad boxes, and no online play.
+          # VITE_PRO_DEMO=true re-enables the free demo unlock (staging only).
           VITE_RC_WEB_KEY: ${{ vars.VITE_RC_WEB_KEY }}
+          VITE_PRO_DEMO: ${{ vars.VITE_PRO_DEMO }}
           VITE_ADSENSE_CLIENT: ${{ vars.VITE_ADSENSE_CLIENT }}
           VITE_ADSENSE_SLOT_HOME: ${{ vars.VITE_ADSENSE_SLOT_HOME }}
           VITE_ADSENSE_SLOT_GAMEOVER: ${{ vars.VITE_ADSENSE_SLOT_GAMEOVER }}
