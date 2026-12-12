@@ -282,3 +282,12 @@
   position: fixed; left: 50%; bottom: 84px; z-index: 90; transform: translateX(-50%); max-width: min(560px, calc(100vw - 24px));
   display: flex; align-items: center; gap: 10px; padding: 10px 8px 10px 16px; border-radius: 8px; background: var(--bg-3); border: 1px solid var(--line-2); box-shadow: var(--shadow); font-weight: 700; word-break: break-all;
 }
+
+/* Admin unlock (Settings) */
+.admin-unlock { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 0; }
+.admin-unlock input {
+  flex: 1; min-width: 160px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--bg-3); background: var(--bg-2, transparent); color: inherit; font: inherit;
+}
+.admin-error { color: #ff5c6c; width: 100%; font-weight: 700; }
+.admin-section .btn { margin-top: 6px; }

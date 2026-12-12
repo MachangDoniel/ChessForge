@@ -25,6 +25,8 @@ export interface BoardProps {
   onReadOnlyInteract?: () => void;
   /** Right-click (or long-press on touch) on a piece: show how it moves. */
   onPieceInfo?: (pieceId: string) => void;
+  /** Suggested move to outline (admin move hints). */
+  hint?: AnimationHint | null;
 }
 
 interface Layout {
@@ -314,6 +316,8 @@ export function Board(props: BoardProps) {
       <div className="layer" style={{ '--files': g.files, '--ranks': g.ranks } as CSSProperties}>
         {props.lastMove && highlight(props.lastMove.from, 'last', 'last-from')}
         {props.lastMove && highlight(props.lastMove.to, 'last', 'last-to')}
+        {props.hint && highlight(props.hint.from, 'hint', 'hint-from')}
+        {props.hint && highlight(props.hint.to, 'hint hint-to', 'hint-to')}
         {selected !== null && highlight(selected, 'selected')}
         {props.checkSquare !== null && props.checkSquare >= 0 && highlight(props.checkSquare, 'check', `check-${props.seq}`)}
         {hoverSq !== null && targets.has(hoverSq) && highlight(hoverSq, 'hover')}

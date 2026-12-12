@@ -141,3 +141,11 @@
 .join-row { display: flex; align-items: flex-end; gap: 8px; }
 .join-row .field { flex: 1; margin: 0; }
 .join-row input { letter-spacing: 0.15em; text-transform: uppercase; }
+
+/* Admin move hints */
+.hint-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; margin-bottom: 8px; border-radius: 12px;
+  background: rgba(80, 200, 255, 0.12); border: 1px solid rgba(80, 200, 255, 0.45); font-weight: 600;
+}
+.hint-card small { opacity: 0.7; font-weight: 500; }

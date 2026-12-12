@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { checkAdminPassword } from '../../admin/admin';
 import { usePro } from '../../monetization/purchases';
 import { useUi } from '../../state/ui';
 import { Icon } from '../icons';
@@ -57,6 +59,44 @@ export function SettingsPanel({ open, onClose }: { open: boolean; onClose: () =>
         </label>
         <Toggle label="Vibration (mobile)" checked={s.haptics} onChange={(v) => s.set({ haptics: v })} />
       </section>
+      <AdminSection />
     </Modal>
+  );
+}
+
+function AdminSection() {
+  const s = useSettings();
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState(false);
+  const [checking, setChecking] = useState(false);
+
+  const unlock = async () => {
+    setChecking(true);
+    const ok = await checkAdminPassword(password);
+    setChecking(false);
+    setPassword('');
+    setError(!ok);
+    if (ok) s.set({ adminUnlocked: true, moveHints: true });
+  };
+
+  return (
+    <section className="admin-section">
+      <h3>Admin</h3>
+      {s.adminUnlocked ? (
+        <>
+          <Toggle label="Suggest best move (vs bot & Pass & Play)" checked={s.moveHints} onChange={(v) => s.set({ moveHints: v })} />
+          <button className="btn" onClick={() => s.set({ adminUnlocked: false })}>Lock admin</button>
+        </>
+      ) : (
+        <form className="admin-unlock" onSubmit={(e) => { e.preventDefault(); void unlock(); }}>
+          <input
+            type="password" placeholder="Admin password" autoComplete="off" value={password}
+            onChange={(e) => { setPassword(e.target.value); setError(false); }} aria-label="Admin password"
+          />
+          <button className="btn primary" type="submit" disabled={!password || checking}>Get admin access</button>
+          {error && <small className="admin-error">Wrong password</small>}
+        </form>
+      )}
+    </section>
   );
 }

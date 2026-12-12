@@ -1,5 +1,7 @@
 import { variantClass } from '../themes';
 import { useEffect, useMemo, useState } from 'react';
+import { useMoveHint } from '../../admin/useMoveHint';
+import { isMateScore } from '../../ai/search';
 import { getAiLevel } from '../../ai/difficulty';
 import { TIME_CONTROL_PRESETS } from '../../clock/chessClock';
 import { levelProgress } from '../../progression/progression';
@@ -51,6 +53,7 @@ export function GameScreen() {
   const [dialog, setDialog] = useState<Dialog>(null);
   const [showResult, setShowResult] = useState(true);
   const s = session();
+  const { hint, thinking: hintThinking } = useMoveHint(view, settings.adminUnlocked && settings.moveHints);
 
   const { config } = view;
   const isAi = config.opponent === 'ai';
@@ -161,6 +164,7 @@ export function GameScreen() {
               theme={settings.boardTheme}
               onReadOnlyInteract={() => reviewing && view.phase !== 'over' && s?.review(null)}
               onPieceInfo={setPieceInfo}
+              hint={hint}
             />
             {view.phase === 'paused' && (
               <div className="pause-overlay">
@@ -199,6 +203,16 @@ export function GameScreen() {
             <button className="result-chip" onClick={() => setShowResult(true)}>
               {headline(view.result, config).emoji} {headline(view.result, config).title} · {REASON_TEXT[view.result.reason]}
             </button>
+          )}
+          {settings.adminUnlocked && settings.moveHints && (hint || hintThinking) && (
+            <div className="hint-card">
+              {hint ? (
+                <>
+                  <span>💡 Suggested: <b>{hint.san}</b> <small>({formatScore(hint.score)}, depth {hint.depth})</small></span>
+                  <button className="btn primary" onClick={() => s?.tryMove(hint.from, hint.to, hint.promotion)}>Play it</button>
+                </>
+              ) : <span>💡 Finding the best move…</span>}
+            </div>
           )}
           <div className="side-tabs" role="tablist">
             <button role="tab" aria-selected={tab === 'moves'} className={tab === 'moves' ? 'active' : ''} onClick={() => setTab('moves')}>Moves</button>
@@ -255,4 +269,10 @@ export function GameScreen() {
     leaveGame();
     go('home');
   }
+}
+
+function formatScore(cp: number): string {
+  if (isMateScore(cp)) return cp > 0 ? 'forced mate' : 'mated soon';
+  const pawns = cp / 100;
+  return `${pawns >= 0 ? '+' : ''}${pawns.toFixed(1)}`;
 }
