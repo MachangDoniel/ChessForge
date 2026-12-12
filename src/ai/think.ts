@@ -8,6 +8,9 @@ export interface ThinkRequest {
   readonly moves: readonly string[];
   readonly level: number;
   readonly clock?: { remainingMs: number; incrementMs: number };
+  /** Admin overrides for the level's search limits. */
+  readonly maxDepth?: number;
+  readonly timeMs?: number;
   /** Seed for reproducible tests; random when omitted. */
   readonly seed?: number;
   /** For player-made variants: the definition, since the worker has no copy of it. */
@@ -37,7 +40,8 @@ function searcherFor(cv: CompiledVariant, game: Game): Searcher {
 export function think(cv: CompiledVariant, req: ThinkRequest): ThinkResult {
   const game = new Game(cv, req.startFen, req.moves);
   const pos = game.positionCopy();
-  const level = getAiLevel(req.level);
+  const base = getAiLevel(req.level);
+  const level = { ...base, maxDepth: req.maxDepth ?? base.maxDepth, timeMs: req.timeMs ?? base.timeMs };
   const rand = req.seed === undefined ? Math.random : seeded(req.seed);
   const searcher = searcherFor(cv, game);
   const res = searcher.search(pos, { maxDepth: level.maxDepth, timeMs: timeBudget(level, req.clock), rootMargin: level.margin });

@@ -85,6 +85,10 @@ function AdminSection() {
       {s.adminUnlocked ? (
         <>
           <Toggle label="Suggest best move (vs bot & Pass & Play)" checked={s.moveHints} onChange={(v) => s.set({ moveHints: v })} />
+          <LimitSliders depth={s.hintDepth} timeMs={s.hintTimeMs} disabled={!s.moveHints} onChange={(d, t) => s.set({ hintDepth: d, hintTimeMs: t })} />
+          <Toggle label="Override bot depth & time" checked={s.botOverride} onChange={(v) => s.set({ botOverride: v })} />
+          <LimitSliders depth={s.botDepth} timeMs={s.botTimeMs} disabled={!s.botOverride} onChange={(d, t) => s.set({ botDepth: d, botTimeMs: t })} />
+          <small className="admin-note">The search stops at whichever limit it reaches first. The bot keeps its level's style (randomness, blunders); only depth and time change.</small>
           <button className="btn" onClick={() => s.set({ adminUnlocked: false })}>Lock admin</button>
         </>
       ) : (
@@ -98,5 +102,20 @@ function AdminSection() {
         </form>
       )}
     </section>
+  );
+}
+
+function LimitSliders({ depth, timeMs, disabled, onChange }: { depth: number; timeMs: number; disabled: boolean; onChange: (depth: number, timeMs: number) => void }) {
+  return (
+    <div className="limit-sliders">
+      <label className="slider-row">
+        <span>Max depth <b>{depth}</b></span>
+        <input type="range" min={1} max={30} step={1} value={depth} disabled={disabled} onChange={(e) => onChange(Number(e.target.value), timeMs)} />
+      </label>
+      <label className="slider-row">
+        <span>Think time <b>{(timeMs / 1000).toFixed(1)}s</b></span>
+        <input type="range" min={200} max={10000} step={100} value={timeMs} disabled={disabled} onChange={(e) => onChange(depth, Number(e.target.value))} />
+      </label>
+    </div>
   );
 }

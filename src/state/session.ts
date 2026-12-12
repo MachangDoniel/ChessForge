@@ -87,6 +87,12 @@ export const useSession = create<SessionStore>(() => ({
 export const timeControlOf = (id: string): TimeControl | null =>
   TIME_CONTROL_PRESETS.find((p) => p.id === id)?.control ?? null;
 
+/** Admin depth/time override for the opponent bot, when enabled in Settings. */
+function botLimits(): { maxDepth?: number; timeMs?: number } {
+  const s = useSettings.getState();
+  return s.adminUnlocked && s.botOverride ? { maxDepth: s.botDepth, timeMs: s.botTimeMs } : {};
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -223,6 +229,7 @@ class GameSession {
         startFen: this.game.startFen,
         moves: this.game.uciHistory,
         level: this.config.aiLevel,
+        ...botLimits(),
         clock: this.clock ? { remainingMs: this.clock.timeLeft(side), incrementMs: this.clock.control.incrementMs } : undefined,
       });
       // A short, natural "thinking" pause so instant replies don't feel robotic.

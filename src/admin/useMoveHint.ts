@@ -3,6 +3,7 @@ import { AiCancelled, AiClient } from '../ai/client';
 import { AI_LEVELS } from '../ai/difficulty';
 import { FLAG_PROMO, moveExtra, moveFlags, moveFrom, moveFromUci, moveTo, moveToSan } from '../engine';
 import { session, type SessionView } from '../state/session';
+import { useSettings } from '../state/settings';
 import { getVariant, isCustomVariant } from '../variants';
 
 export interface MoveHint {
@@ -31,6 +32,8 @@ export function useMoveHint(view: SessionView, enabled: boolean): { hint: MoveHi
   const humanTurn = config.opponent === 'local' || view.turn === config.humanColor;
   const active = enabled && phase === 'playing' && reviewPly === null && !aiThinking && humanTurn;
   const ply = history.length;
+  const depth = useSettings((s) => s.hintDepth);
+  const timeMs = useSettings((s) => s.hintTimeMs);
 
   useEffect(() => {
     setHint(null);
@@ -47,6 +50,8 @@ export function useMoveHint(view: SessionView, enabled: boolean): { hint: MoveHi
       startFen: game.startFen,
       moves: game.uciHistory,
       level: HINT_LEVEL,
+      maxDepth: depth,
+      timeMs,
     }).then((res) => {
       if (stale) return;
       const pos = game.positionCopy();
@@ -68,7 +73,7 @@ export function useMoveHint(view: SessionView, enabled: boolean): { hint: MoveHi
       ai.cancel();
       setThinking(false);
     };
-  }, [active, ply, gameId, config.variantId]);
+  }, [active, ply, gameId, config.variantId, depth, timeMs]);
 
   useEffect(() => () => client.current?.dispose(), []);
 

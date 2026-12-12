@@ -291,3 +291,6 @@
 }
 .admin-error { color: #ff5c6c; width: 100%; font-weight: 700; }
 .admin-section .btn { margin-top: 6px; }
+.limit-sliders { padding-left: 12px; border-left: 2px solid var(--bg-3); margin-bottom: 6px; }
+.limit-sliders .slider-row { padding: 6px 0; font-weight: 600; }
+.admin-note { display: block; opacity: 0.7; margin: 6px 0; }
