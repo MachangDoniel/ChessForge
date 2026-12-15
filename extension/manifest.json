@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "ChessForge Study Coach for Chess.com",
+  "version": "0.1.0",
+  "description": "Study assistant for Chess.com analysis & review: best moves, blunder/threat warnings, and early strategy tips powered by ChessForge.",
+  "permissions": ["sidePanel", "activeTab", "storage"],
+  "host_permissions": [
+    "https://www.chess.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "Open ChessForge Study Coach"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.chess.com/analysis*",
+        "https://www.chess.com/game/*",
+        "https://www.chess.com/puzzles*",
+        "https://www.chess.com/play/computer*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
